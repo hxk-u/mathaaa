@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CSCA Map">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#eef3f1">
+<title>CSCA Math Map</title>
+<link rel="apple-touch-icon" id="ic">
+<style>
+:root{--bg:#eef3f1;--grid:#d3dfda;--ink:#12263a;--mute:#5d7280;--card:#fbfdfc;--m:#0f8b8d;--hi:#ffd23f;--line:#c3d3cc}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1a22;--grid:#1a2a35;--ink:#e6f0ee;--mute:#8aa0ab;--card:#16242e;--m:#2bb5b0;--hi:#ffd23f;--line:#2b3f4c}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,sans-serif}
+body{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;margin:0;font-weight:700}
+h1{font-size:30px;letter-spacing:-.5px}h2{font-size:20px;margin:22px 0 10px}h3{font-size:17px}
+.card{background:var(--card);border:1.5px solid var(--ink);border-radius:6px;padding:14px;margin:12px 0;box-shadow:3px 3px 0 var(--ink)}
+.row{display:flex;gap:10px;align-items:center}.sp{justify-content:space-between}.mute{color:var(--mute);font-size:14px}
+.big{font-family:Georgia,serif;font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--card);border:1.5px solid var(--ink);border-radius:6px;padding:9px 14px;cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg);font-weight:600}
+button:active{transform:translateY(1px)}
+input,select{background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:8px;width:100%}
+:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+.map{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cell{aspect-ratio:1;border:1.5px solid var(--ink);border-radius:4px;background:var(--card);padding:0;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.cell.on{background:var(--m);color:#fff}
+.bar{height:8px;background:var(--grid);border-radius:4px;overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--m)}
+.item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:6px 0;box-shadow:none;padding:12px}
+.item .ck{width:28px;height:28px;border:2px solid var(--ink);border-radius:50%;flex:none;display:grid;place-items:center;font-size:16px;font-weight:700;color:transparent}
+.item.on{background:var(--grid)}.item.on .ck{background:var(--m);border-color:var(--m);color:#fff}
+.item.on .n{text-decoration:line-through;text-decoration-color:var(--mute);color:var(--mute)}
+.item .n{flex:1;font-size:15px;line-height:1.25}.item small{color:var(--mute);font-size:12px;white-space:nowrap}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--ink);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;border-radius:0;padding:14px 2px;background:none;font-size:13px;color:var(--mute)}
+nav button.on{color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--m)}
+.fm{background:var(--grid);border-left:4px solid var(--m);padding:10px 12px;border-radius:4px;font-family:ui-monospace,Menlo,monospace;font-size:13.5px;line-height:1.6;white-space:pre-wrap;margin:6px 0 14px;overflow-x:auto}
+details{background:var(--card);border:1.5px solid var(--ink);border-radius:6px;margin:12px 0;box-shadow:3px 3px 0 var(--ink)}
+summary{padding:14px;cursor:pointer;font-family:Georgia,serif;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:24px;color:var(--m)}
+details[open] summary::after{content:"\2212"}details>div{padding:0 14px 6px}
+.sub{font-weight:700;font-size:15px;margin:4px 0 0}
+.bars{display:flex;gap:4px;align-items:flex-end;height:110px}.bars div{flex:1;background:var(--m);border-radius:3px 3px 0 0;min-height:2px}.bars div.z{background:var(--line)}
+.time{font-family:Georgia,serif;font-size:64px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:10px 0}
+</style></head><body>
+<main id="v"></main>
+<nav id="nav"></nav>
+<script>
+const T=[
+["Sets and interval notation",0],["Set operations",0],["Inequality rules",0],["Quadratic inequalities",0],["Rational inequalities",0],
+["Function domain and range",1],["Function properties: monotonicity, parity, inverse functions, and graphs",1],["Power functions",1],["Exponential functions",1],["Logarithmic functions",1],["Trigonometric functions",1],
+["Arithmetic sequences",2],["Geometric sequences",2],["Derivatives and simple applications",2],
+["Lines",3],["Circles",3],["Ellipses, hyperbolas, and parabolas",3],
+["Vectors",4],["Complex numbers",4],["3D coordinates and solid geometry",4],["Probability and statistics, including normal distribution",4]];
+const G=["Foundations","Functions","Sequences and calculus","Analytic geometry","Vectors, numbers and data"];
+const F=[
+[[ "1. Sets and interval notation","(a,b) open · [a,b] closed · [a,b) and (a,b] half-open\nR = (−∞,+∞) · infinity always gets a round bracket"],
+ ["2. Set operations","A∪B union · A∩B intersection · A′ complement\n|A∪B| = |A| + |B| − |A∩B|\nDe Morgan: (A∪B)′ = A′∩B′ · (A∩B)′ = A′∪B′"],
+ ["3. Inequality rules","a>b ⇒ a+c > b+c\nMultiply or divide by a negative number → flip the sign\n|x|<a ⇔ −a<x<a (a>0) · |x|>a ⇔ x<−a or x>a\na,b>0: (a+b)/2 ≥ √(ab)"],
+ ["4. Quadratic inequalities","Δ = b² − 4ac · roots x = (−b ± √Δ) / 2a\na>0, Δ>0: ax²+bx+c>0 → x<x1 or x>x2\na>0, Δ>0: ax²+bx+c<0 → x1<x<x2\na>0, Δ<0: ax²+bx+c>0 for all x"],
+ ["5. Rational inequalities","f/g > 0 ⇔ f·g > 0\nf/g ≥ 0 ⇔ f·g ≥ 0 and g ≠ 0\nSign-line method: mark zeros of f and g, test each interval"]],
+[[ "6. Domain and range","Denominator ≠ 0 · even root: radicand ≥ 0 · log argument > 0\nRange: use the vertex, monotonicity, or the inverse"],
+ ["7. Function properties","Even: f(−x) = f(x), symmetric about the y-axis\nOdd: f(−x) = −f(x), symmetric about the origin\nIncreasing: x1<x2 ⇒ f(x1)<f(x2)\nInverse: swap x and y · mirror in y = x · f(f⁻¹(x)) = x\nDomain of f⁻¹ = range of f\ny = f(x−h) + k: shift right h, up k"],
+ ["8. Power functions","y = x^α always passes through (1,1)\nα>0: increasing on (0,∞) · α<0: decreasing on (0,∞)\nx^(−n) = 1/xⁿ · x^(1/n) = ⁿ√x"],
+ ["9. Exponential functions","y = a^x, a>0, a≠1, passes through (0,1)\na>1 increasing · 0<a<1 decreasing\na^m·a^n = a^(m+n) · a^m/a^n = a^(m−n)\n(a^m)^n = a^(mn) · (ab)^n = aⁿbⁿ · a⁰ = 1"],
+ ["10. Logarithmic functions","a^x = N ⇔ x = log_a N\nlog_a 1 = 0 · log_a a = 1 · a^(log_a N) = N\nlog_a(MN) = log_a M + log_a N\nlog_a(M/N) = log_a M − log_a N\nlog_a Mⁿ = n·log_a M · log_a b = ln b / ln a"],
+ ["11. Trigonometric functions","π rad = 180° · sin²x + cos²x = 1 · tan x = sin x / cos x\nsin(A±B) = sinA cosB ± cosA sinB\ncos(A±B) = cosA cosB ∓ sinA sinB\ntan(A±B) = (tanA ± tanB) / (1 ∓ tanA tanB)\nsin2x = 2 sinx cosx\ncos2x = cos²x − sin²x = 2cos²x − 1 = 1 − 2sin²x\ny = A sin(ωx+φ): amplitude |A|, period 2π/ω\nsin30°=1/2 · sin45°=√2/2 · sin60°=√3/2\nLaw of sines: a/sinA = 2R\nLaw of cosines: c² = a² + b² − 2ab cosC\nTriangle area = ½ ab sinC"]],
+[[ "12. Arithmetic sequences","a_n = a1 + (n−1)d\nS_n = n(a1 + a_n)/2 = n·a1 + n(n−1)d/2\nm+n = p+q ⇒ a_m + a_n = a_p + a_q\nThree terms a, b, c: 2b = a + c"],
+ ["13. Geometric sequences","a_n = a1·r^(n−1)\nr ≠ 1: S_n = a1(1 − rⁿ)/(1 − r) · r = 1: S_n = n·a1\n|r|<1: S∞ = a1/(1 − r)\nThree terms a, b, c: b² = ac"],
+ ["14. Derivatives","(C)′ = 0 · (xⁿ)′ = n·x^(n−1)\n(sin x)′ = cos x · (cos x)′ = −sin x\n(eˣ)′ = eˣ · (aˣ)′ = aˣ ln a\n(ln x)′ = 1/x · (log_a x)′ = 1/(x ln a)\n(u±v)′ = u′ ± v′ · (uv)′ = u′v + uv′\n(u/v)′ = (u′v − uv′)/v² · chain: [f(g(x))]′ = f′(g)·g′\nTangent at x0: y − f(x0) = f′(x0)(x − x0)\nf′>0 increasing · f′<0 decreasing\nExtremum: f′ = 0 and the sign changes"]],
+[[ "15. Lines","Slope m = (y2−y1)/(x2−x1) = tanα\nPoint-slope: y − y1 = m(x − x1) · slope-intercept: y = kx + b\nIntercept form: x/a + y/b = 1 · general: Ax + By + C = 0\nParallel: k1 = k2 · perpendicular: k1·k2 = −1\nPoint to line: d = |Ax0 + By0 + C| / √(A²+B²)\nParallel lines: d = |C1 − C2| / √(A²+B²)\nDistance between points: √((x2−x1)² + (y2−y1)²)\nMidpoint: ((x1+x2)/2, (y1+y2)/2)"],
+ ["16. Circles","Standard: (x−a)² + (y−b)² = r²\nGeneral: x²+y²+Dx+Ey+F = 0\ncentre (−D/2, −E/2) · r = √(D²+E²−4F) / 2\nLine vs circle: d<r two points · d=r tangent · d>r none\nChord length = 2√(r² − d²)\nTwo circles: d > r1+r2 apart · d = r1+r2 touch outside\n|r1−r2| < d < r1+r2 intersect"],
+ ["17. Ellipse, hyperbola, parabola","Ellipse: x²/a² + y²/b² = 1 (a>b>0)\n c² = a² − b² · e = c/a < 1 · foci (±c, 0)\nHyperbola: x²/a² − y²/b² = 1\n c² = a² + b² · e = c/a > 1 · asymptotes y = ±(b/a)x\nParabola: y² = 2px · focus (p/2, 0) · directrix x = −p/2\n x² = 2py · focus (0, p/2) · directrix y = −p/2 · e = 1"]],
+[[ "18. Vectors","a = (x1,y1), b = (x2,y2)\na ± b = (x1±x2, y1±y2) · λa = (λx1, λy1)\n|a| = √(x1² + y1²) · AB = OB − OA\na·b = x1x2 + y1y2 = |a||b|cosθ\ncosθ = a·b / (|a||b|)\na ⊥ b ⇔ a·b = 0 · a ∥ b ⇔ x1y2 − x2y1 = 0\nProjection of a on b = a·b / |b|\n3D: a·b = x1x2 + y1y2 + z1z2"],
+ ["19. Complex numbers","i² = −1 · z = a + bi\n(a+bi)(c+di) = (ac−bd) + (ad+bc)i\nDivision: multiply top and bottom by the conjugate\nConjugate: z̄ = a − bi · z·z̄ = a² + b² = |z|²\n|z| = √(a²+b²) · |z1·z2| = |z1||z2|\nPolar: z = r(cosθ + i sinθ)"],
+ ["20. 3D coordinates and solids","Distance: √(Δx² + Δy² + Δz²)\nMidpoint: ((x1+x2)/2, (y1+y2)/2, (z1+z2)/2)\nCuboid diagonal: √(a²+b²+c²)\nPrism / cylinder: V = Sh · cylinder V = πr²h, side area 2πrh\nPyramid / cone: V = Sh/3 · cone side area πrl\nSphere: V = 4πr³/3 · S = 4πr²"],
+ ["21. Probability and statistics","Classical: P(A) = m/n · P(A′) = 1 − P(A)\nP(A∪B) = P(A) + P(B) − P(A∩B)\nConditional: P(B|A) = P(AB)/P(A)\nIndependent: P(AB) = P(A)P(B)\nP(n,r) = n!/(n−r)! · C(n,r) = n!/(r!(n−r)!)\nMean x̄ = Σx/n · variance = Σ(x−x̄)²/n · SD = √variance\nE(X) = Σ xᵢpᵢ · D(X) = Σ (xᵢ−E)²pᵢ\nBinomial: P(X=k) = C(n,k)p^k(1−p)^(n−k)\n E = np · D = np(1−p)\nNormal N(μ,σ²): symmetric about μ\n 68% within 1σ · 95% within 2σ · 99.7% within 3σ\n Z = (X − μ)/σ"]]];
+const K="csca21";let s;
+try{s=JSON.parse(localStorage.getItem(K))}catch(e){}
+s=s||{exam:"",goal:60,t:{},log:{},run:null};
+if(!["home","topics","formulas","focus","stats"].includes(s.tab))s.tab="home";
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}};
+const dk=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const today=()=>dk();
+const tp=i=>s.t[i]||(s.t[i]={d:"",m:0});
+Object.keys(s.t).forEach(i=>{const t=s.t[i];if(!t.d&&t.lv>0)t.d=today();if(t.m==null)t.m=0});
+const done=i=>!!tp(i).d;
+const count=()=>T.filter((_,i)=>done(i)).length;
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const minToday=()=>Math.round(s.log[today()]||0);
+function streak(){let n=0,d=new Date();if(!(s.log[dk(d)]>=1))d.setDate(d.getDate()-1);while(s.log[dk(d)]>=1){n++;d.setDate(d.getDate()-1)}return n}
+function rank(p){return p<.1?"Warming up":p<.35?"Student":p<.6?"Sharp":p<.85?"Contender":p<1?"Almost there":"Exam-ready"}
+function flip(i){const t=tp(i);t.d=t.d?"":today();save();R()}
+function home(){const c=count(),o=c/T.length;let cd="";
+ if(s.exam){const d=Math.ceil((new Date(s.exam+"T00:00:00")-new Date(today()+"T00:00:00"))/864e5),left=T.length-c;
+  cd=d>0?`<div class="mute">${d} days to exam${left?` · about ${(left/Math.max(d/7,1)).toFixed(1)} topics a week to finish`:""}</div>`:d==0?`<div class="mute">Exam day. You've got this.</div>`:`<div class="mute">Exam date has passed</div>`}
+ const nx=T.findIndex((_,i)=>!done(i));
+ return `<h1>CSCA Math Map</h1><div class="mute">Tap a square when you've studied that topic.</div>
+ <div class="card"><div class="row sp"><div><div class="big">${c}<span style="font-size:22px">/21</span></div><div class="mute">${rank(o)} · ${Math.round(o*100)}%</div></div>
+ <div style="text-align:right"><div><b>${streak()}</b> day streak</div><div class="mute">${minToday()} / ${s.goal} min today</div></div></div>
+ <div style="margin-top:10px">${cd}</div>
+ <label class="mute" style="display:block;margin-top:8px">Exam date<input type="date" value="${s.exam}" onchange="s.exam=this.value;save();R()"></label></div>
+ ${nx>=0?`<div class="card" style="background:var(--hi);color:#12263a"><div style="font-size:13px;font-weight:700">Next up</div><h3 style="margin:4px 0 10px">${nx+1}. ${esc(T[nx][0])}</h3><button class="pri" style="background:#12263a;color:#fff" onclick="flip(${nx})">Mark as studied</button></div>`:`<div class="card"><h3>Every topic studied.</h3><div class="mute">Use the Formulas page to revise.</div></div>`}
+ <h2>Mastery map</h2><div class="map">${T.map((_,i)=>`<button class="cell${done(i)?" on":""}" onclick="flip(${i})" aria-pressed="${done(i)}" aria-label="Topic ${i+1}: ${esc(T[i][0])}">${i+1}</button>`).join("")}</div>`}
+function topics(){return `<h1>Topics</h1><div class="mute">Tap a topic to mark it as studied. Tap again to undo.</div>`+G.map((g,gi)=>{const ids=T.map((t,i)=>i).filter(i=>T[i][1]==gi),n=ids.filter(done).length;
+ return `<h2>${g} <span class="mute" style="font-family:system-ui;font-weight:400">${n}/${ids.length}</span></h2>`+ids.map(i=>`<button class="item${done(i)?" on":""}" onclick="flip(${i})" aria-pressed="${done(i)}"><span class="ck">✓</span><span class="n"><b>${i+1}.</b> ${esc(T[i][0])}</span>${done(i)?`<small>${tp(i).d.slice(5)}</small>`:""}</button>`).join("")}).join("")}
+function formulas(){return `<h1>Formulas</h1><div class="mute">5 main topics. Tap one to open.</div>`+F.map((g,gi)=>`<details><summary>${G[gi]}</summary><div>${g.map(f=>`<div class="sub">${esc(f[0])}</div><div class="fm">${esc(f[1])}</div>`).join("")}</div></details>`).join("")}
+function focus(){const r=s.run,m=minToday();
+ return `<h1>Focus</h1><div class="mute">Time yourself on a topic. Minutes count toward your streak.</div>
+ <div class="card"><select id="ft" ${r?"disabled":""}>${T.map((t,i)=>`<option value="${i}" ${r&&r.id==i?"selected":""}>${i+1}. ${esc(t[0])}</option>`).join("")}</select>
+ <div class="time" id="tm">${r?fmt(Date.now()-r.start):"00:00"}</div>
+ <button class="pri" style="width:100%;padding:14px" onclick="tog()">${r?"Stop and save":"Start session"}</button></div>
+ <div class="card"><div class="row sp"><span>Today</span><b>${m} / ${s.goal} min</b></div><div class="bar" style="margin:8px 0"><i style="width:${Math.min(100,m/s.goal*100)}%"></i></div>
+ <label class="mute">Daily goal (minutes)<input type="number" min="5" step="5" value="${s.goal}" onchange="s.goal=Math.max(5,+this.value||60);save();R()"></label></div>`}
+function fmt(ms){const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60,p=n=>String(n).padStart(2,"0");return(h?h+":":"")+p(m)+":"+p(x)}
+function tog(){if(s.run){const min=(Date.now()-s.run.start)/6e4,id=s.run.id;s.log[today()]=(s.log[today()]||0)+min;tp(id).m+=min;s.run=null}else s.run={id:+document.getElementById("ft").value,start:Date.now()};save();R()}
+setInterval(()=>{const e=document.getElementById("tm");if(e&&s.run)e.textContent=fmt(Date.now()-s.run.start)},1000);
+function stats(){let tm=0;T.forEach((_,i)=>tm+=tp(i).m);
+ const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(Math.round(s.log[dk(d)]||0))}
+ const mx=Math.max(...days,s.goal);
+ return `<h1>Stats</h1>
+ <div class="card"><div class="row sp"><div><div class="big">${count()}<span style="font-size:20px">/21</span></div><div class="mute">studied</div></div><div><div class="big">${(tm/60).toFixed(1)}</div><div class="mute">hours focused</div></div><div><div class="big">${streak()}</div><div class="mute">day streak</div></div></div></div>
+ <h2>By area</h2><div class="card">${G.map((g,gi)=>{const ids=T.map((t,i)=>i).filter(i=>T[i][1]==gi),n=ids.filter(done).length;return `<div class="row sp" style="margin:6px 0"><span style="flex:1.4;font-size:14px">${g}</span><div class="bar"><i style="width:${n/ids.length*100}%"></i></div><span class="mute" style="width:34px;text-align:right">${n}/${ids.length}</span></div>`}).join("")}</div>
+ <h2>Last 14 days (minutes)</h2><div class="card"><div class="bars">${days.map(d=>`<div class="${d?"":"z"}" style="height:${d/mx*100}%"></div>`).join("")}</div><div class="mute" style="margin-top:6px">Best day: ${Math.max(...days)} min</div></div>
+ <h2>Backup</h2><div class="row"><button onclick="bk()">Copy backup</button><button onclick="rs()">Restore</button></div>
+ <div class="mute" style="margin-top:8px">Data lives in this browser only. Copy a backup before clearing Safari data.</div>`}
+async function bk(){const j=JSON.stringify(s);try{await navigator.clipboard.writeText(j);alert("Backup copied. Paste it into Notes.")}catch(e){prompt("Copy this backup:",j)}}
+function rs(){const j=prompt("Paste backup text:");if(!j)return;try{const o=JSON.parse(j);if(!o.t)throw 0;s=o;s.tab="stats";save();R();alert("Restored.")}catch(e){alert("That backup text isn't valid.")}}
+function R(){document.getElementById("v").innerHTML={home,topics,formulas,focus,stats}[s.tab]();
+ document.getElementById("nav").innerHTML=[["home","Map"],["topics","Topics"],["formulas","Formulas"],["focus","Focus"],["stats","Stats"]].map(x=>`<button class="${s.tab==x[0]?"on":""}" onclick="s.tab='${x[0]}';save();R();scrollTo(0,0)">${x[1]}</button>`).join("")}
+R();
+(function(){const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d");
+ x.fillStyle="#12263a";x.fillRect(0,0,180,180);x.fillStyle="#0f8b8d";
+ for(let r=0;r<3;r++)for(let q=0;q<3;q++){x.globalAlpha=[.25,.5,.75,1][(r+q)%4];x.fillRect(22+q*46,22+r*46,38,38)}
+ x.globalAlpha=1;x.fillStyle="#ffd23f";x.fillRect(114,114,38,38);
+ document.getElementById("ic").href=c.toDataURL("image/png")})();
+</script></body></html>
